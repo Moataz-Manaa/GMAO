@@ -1,0 +1,10 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Interventions · GMAO{% endblock %}
+
+{% block body %}
+    <h1>{{ is_granted('ROLE_TECHNICIEN') ? 'Mes interventions' : 'Interventions' }}</h1>
+    <div class="panel table-wrap">
+        {% include 'intervention/table.html.twig' %}
+    </div>
+{% endblock %}

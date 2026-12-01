@@ -1,0 +1,8 @@
+<ul class="nav-links">
+    {% for route, libelle in liens %}
+        {% set actif = route == rubrique or rubrique starts with (route ~ '_') %}
+        <li>
+            <a href="{{ path(route) }}"{% if actif %} aria-current="{{ route == routeActuelle ? 'page' : 'location' }}"{% endif %}>{{ libelle }}</a>
+        </li>
+    {% endfor %}
+</ul>

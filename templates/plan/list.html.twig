@@ -1,0 +1,28 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Plans préventifs · GMAO{% endblock %}
+
+{% block body %}
+    <div class="heading">
+        <h1>Plans préventifs</h1>
+        <a class="button" href="{{ path('app_plan_new') }}">Nouveau plan</a>
+    </div>
+    <div class="panel table-wrap">
+        <table>
+            <thead><tr><th>Plan</th><th>Équipement</th><th>Fréquence</th><th>Durée estimée</th><th>État</th></tr></thead>
+            <tbody>
+                {% for plan in plans %}
+                    <tr>
+                        <td><a href="{{ path('app_plan_show', {'id': plan.id}) }}">{{ plan.libelle }}</a></td>
+                        <td>{{ plan.equipement.code }} · {{ plan.equipement.nom }}</td>
+                        <td>{{ plan.frequenceJours }} j</td>
+                        <td>{{ plan.dureeEstimeeMinutes }} min</td>
+                        <td>{{ plan.actif ? 'Actif' : 'Inactif' }}</td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="5">Aucun plan préventif enregistré.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

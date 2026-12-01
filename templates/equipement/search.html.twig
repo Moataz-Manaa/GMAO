@@ -1,0 +1,29 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Rechercher un équipement · GMAO{% endblock %}
+
+{% block body %}
+    <div class="heading">
+        <h1>Rechercher un équipement</h1>
+        <a class="button secondary" href="{{ path('app_equipement') }}">Retour à la liste</a>
+    </div>
+    <section class="panel form-panel">
+        {{ form_start(form) }}
+        {{ form_widget(form) }}
+        <button type="submit">Rechercher</button>
+        {{ form_end(form) }}
+    </section>
+
+    {% if equipements is not null %}
+        <section class="panel">
+            <h2>Résultats</h2>
+            <ul class="records">
+                {% for equipement in equipements %}
+                    <li><a href="{{ path('app_equipement_show', {'id': equipement.id}) }}">{{ equipement.code }} · {{ equipement.nom }}</a><span>{{ equipement.localisation }}</span></li>
+                {% else %}
+                    <li>Aucun équipement trouvé.</li>
+                {% endfor %}
+            </ul>
+        </section>
+    {% endif %}
+{% endblock %}

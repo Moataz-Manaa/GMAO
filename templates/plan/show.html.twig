@@ -1,0 +1,38 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ plan.libelle }} · GMAO{% endblock %}
+
+{% block body %}
+    <div class="heading">
+        <div><h1>{{ plan.libelle }}</h1><p>{{ plan.equipement.code }} · Tous les {{ plan.frequenceJours }} jours · {{ plan.dureeEstimeeMinutes }} min · {{ plan.actif ? 'Actif' : 'Inactif' }}</p></div>
+        <a class="button secondary" href="{{ path('app_plan_edit', {'id': plan.id}) }}">Modifier le plan</a>
+    </div>
+    <section class="panel">
+        <div class="heading section-heading">
+            <h2>Opérations</h2>
+            <a href="{{ path('app_plan_operation', {'id': plan.id}) }}">Ajouter une opération</a>
+        </div>
+        <ol class="operations">
+            {% for operation in plan.operations %}
+                <li>{{ operation.description }}</li>
+            {% else %}
+                <li>Aucune opération enregistrée.</li>
+            {% endfor %}
+        </ol>
+    </section>
+    <section class="panel">
+        <h2>Échéances</h2>
+        <ul class="records">
+            {% for echeance in echeances %}
+                <li>
+                    <span>{{ echeance.datePrevue|date('d/m/Y') }} <span class="status">{{ echeance.statut.value|replace({'_': ' '}) }}</span></span>
+                    {% if plan.actif and echeance.statut.value == 'A_PLANIFIER' %}
+                        <a href="{{ path('app_intervention_preventive', {'id': echeance.id}) }}">Créer une intervention</a>
+                    {% endif %}
+                </li>
+            {% else %}
+                <li>Aucune échéance générée.</li>
+            {% endfor %}
+        </ul>
+    </section>
+{% endblock %}

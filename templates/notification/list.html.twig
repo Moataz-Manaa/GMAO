@@ -1,0 +1,29 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Notifications · GMAO{% endblock %}
+
+{% block body %}
+    <h1>Notifications</h1>
+    <section class="panel">
+        <ul class="records">
+            {% for notification in notifications %}
+                <li>
+                    <div>
+                        <p>{{ notification.message }}</p>
+                        <small>{{ notification.dateCreation|date('d/m/Y H:i') }} · {{ notification.type.value }}</small>
+                    </div>
+                    {% if notification.lue %}
+                        <span class="status">Lue</span>
+                    {% else %}
+                        <form method="post" action="{{ path('app_notification_lire', {'id': notification.id}) }}">
+                            <input type="hidden" name="_token" value="{{ csrf_token('lire_notification_' ~ notification.id) }}">
+                            <button class="secondary" type="submit">Marquer comme lue</button>
+                        </form>
+                    {% endif %}
+                </li>
+            {% else %}
+                <li>Aucune notification.</li>
+            {% endfor %}
+        </ul>
+    </section>
+{% endblock %}

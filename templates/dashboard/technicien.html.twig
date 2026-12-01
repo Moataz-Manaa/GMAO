@@ -1,0 +1,14 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Tableau de bord · GMAO{% endblock %}
+
+{% block body %}
+    <div class="heading">
+        <h1>Tableau de bord technicien</h1>
+        <a class="button secondary" href="{{ path('app_notification') }}">Notifications non lues ({{ notifications }})</a>
+    </div>
+    <section class="panel table-wrap">
+        <h2>Interventions à réaliser</h2>
+        {% include 'intervention/table.html.twig' %}
+    </section>
+{% endblock %}

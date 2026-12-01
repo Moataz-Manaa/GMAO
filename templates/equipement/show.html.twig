@@ -1,0 +1,55 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ equipement.code }} · GMAO{% endblock %}
+
+{% block body %}
+    <div class="heading">
+        <div><h1>{{ equipement.nom }}</h1><p>{{ equipement.code }} · {{ equipement.localisation }}</p></div>
+        <a class="button secondary" href="{{ path('app_equipement_edit', {'id': equipement.id}) }}">Modifier</a>
+    </div>
+    <section class="panel">
+        <h2>Fiche équipement</h2>
+        <dl class="details">
+            <dt>Marque</dt><dd>{{ equipement.marque|default('—') }}</dd>
+            <dt>Modèle</dt><dd>{{ equipement.modele|default('—') }}</dd>
+            <dt>Numéro de série</dt><dd>{{ equipement.numeroSerie|default('—') }}</dd>
+            <dt>Date d’installation</dt><dd>{{ equipement.dateInstallation ? equipement.dateInstallation|date('d/m/Y') : '—' }}</dd>
+            <dt>État</dt><dd>{{ equipement.etat.value|replace({'_': ' '}) }}</dd>
+            <dt>Criticité</dt><dd>{{ equipement.criticite.value }}</dd>
+        </dl>
+    </section>
+    <div class="columns">
+        <section class="panel">
+            <h2>Historique des pannes</h2>
+            <ul class="records">
+                {% for panne in pannes %}
+                    <li>
+                        <div><a href="{{ path('app_panne_show', {'id': panne.id}) }}">{{ panne.reference }}</a><p>{{ panne.description }}</p></div>
+                        <small>{{ panne.dateSignalement|date('d/m/Y H:i') }}</small>
+                    </li>
+                {% else %}
+                    <li>Aucune panne signalée.</li>
+                {% endfor %}
+            </ul>
+        </section>
+        <section class="panel">
+            <h2>Historique des interventions</h2>
+            <ul class="records">
+                {% for intervention in interventions %}
+                    <li>
+                        <div>
+                            <a href="{{ path('app_intervention_show', {'id': intervention.id}) }}">{{ intervention.reference }}</a>
+                            <p>{{ intervention.type.value }} · {{ intervention.statut.value|replace({'_': ' '}) }}{% if intervention.tempsPasseMinutes is not null %} · {{ intervention.tempsPasseMinutes }} min{% endif %}</p>
+                            {% for piece in consommations[intervention.id] %}
+                                <p>{{ piece.pieceRechange.reference }} × {{ piece.quantiteUtilisee }} · {{ piece.coutTotal|number_format(3, ',', ' ') }} DT</p>
+                            {% endfor %}
+                        </div>
+                        <small>{{ (intervention.dateFin ?? intervention.datePrevue)|date('d/m/Y H:i') }}</small>
+                    </li>
+                {% else %}
+                    <li>Aucune intervention enregistrée.</li>
+                {% endfor %}
+            </ul>
+        </section>
+    </div>
+{% endblock %}

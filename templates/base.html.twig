@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="fr">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>{% block title %}GMAO{% endblock %}</title>
+        <link rel="stylesheet" href="{{ asset('css/gmao.css') }}">
+    </head>
+    <body{% if app.user %} class="app-layout"{% endif %}>
+        {% if app.user %}
+            <a class="skip-link" href="#contenu">Aller au contenu</a>
+            <aside class="sidebar">
+                <a class="brand" href="{{ path('app_dashboard') }}">GMAO</a>
+                {% include 'partials/navigation.html.twig' %}
+            </aside>
+        {% endif %}
+        <header class="site-header">
+            <div class="topbar">
+                <a class="brand" href="{{ path('app_dashboard') }}">GMAO</a>
+                {% if app.user %}
+                    <div class="user-menu">
+                        <span>{{ app.user.nom }}</span>
+                        <form method="post" action="{{ path('app_logout') }}">
+                            <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}">
+                            <button class="secondary" type="submit">Déconnexion</button>
+                        </form>
+                    </div>
+                {% endif %}
+            </div>
+            {% if app.user %}
+                <details class="mobile-navigation">
+                    <summary>Menu</summary>
+                    {% include 'partials/navigation.html.twig' %}
+                </details>
+            {% endif %}
+        </header>
+        <main id="contenu" tabindex="-1">
+            {% for type, messages in app.flashes %}
+                {% for message in messages %}
+                    <p class="flash {{ type }}" role="status">{{ message }}</p>
+                {% endfor %}
+            {% endfor %}
+            {% block body %}{% endblock %}
+        </main>
+    </body>
+</html>

@@ -1,0 +1,12 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Tableau de bord · GMAO{% endblock %}
+
+{% block body %}
+    <h1>Tableau de bord stock</h1>
+    <div class="stats">
+        <a class="metric" href="{{ path('app_demande') }}"><span>Demandes en attente</span><strong>{{ demandes }}</strong></a>
+        <a class="metric" href="{{ path('app_piece') }}"><span>Références de pièces</span><strong>{{ pieces }}</strong></a>
+        <a class="metric" href="{{ path('app_notification') }}"><span>Notifications non lues</span><strong>{{ notifications }}</strong></a>
+    </div>
+{% endblock %}

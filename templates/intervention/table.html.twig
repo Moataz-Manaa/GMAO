@@ -1,0 +1,18 @@
+<table>
+    <thead><tr><th>Référence</th><th>Équipement</th><th>Type</th><th>Date prévue</th><th>Technicien</th><th>Priorité</th><th>Statut</th></tr></thead>
+    <tbody>
+        {% for intervention in interventions %}
+            <tr>
+                <td><a href="{{ path('app_intervention_show', {'id': intervention.id}) }}">{{ intervention.reference }}</a></td>
+                <td>{{ intervention.equipement.code }}</td>
+                <td>{{ intervention.type.value }}</td>
+                <td>{{ intervention.datePrevue|date('d/m/Y H:i') }}</td>
+                <td>{{ intervention.technicien ? intervention.technicien.nom : '—' }}</td>
+                <td>{{ intervention.priorite.value }}</td>
+                <td><span class="status">{{ intervention.statut.value|replace({'_': ' '}) }}</span></td>
+            </tr>
+        {% else %}
+            <tr><td colspan="7">Aucune intervention à afficher.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>

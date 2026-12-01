@@ -1,0 +1,44 @@
+{% set routeActuelle = app.request.attributes.get('_route')|default('') %}
+{% set rubrique = routeActuelle %}
+{% if routeActuelle in ['app_demande_new', 'app_consommation_new'] %}
+    {% set rubrique = 'app_intervention' %}
+{% endif %}
+
+<nav class="navigation" aria-label="Navigation principale">
+    {% include 'partials/liens_navigation.html.twig' with {
+        'liens': {'app_dashboard': 'Tableau de bord', 'app_notification': 'Notifications'}
+    } %}
+    {% if is_granted('ROLE_ADMIN') or is_granted('ROLE_RESPONSABLE_MAINTENANCE') %}
+        <div class="nav-group">
+            <p class="nav-label">Maintenance</p>
+            {% include 'partials/liens_navigation.html.twig' with {
+                'liens': {
+                    'app_equipement': 'Équipements',
+                    'app_panne': 'Pannes',
+                    'app_plan': 'Plans préventifs',
+                    'app_intervention': 'Interventions'
+                }
+            } %}
+        </div>
+    {% elseif is_granted('ROLE_TECHNICIEN') %}
+        {% include 'partials/liens_navigation.html.twig' with {
+            'liens': {'app_intervention': 'Mes interventions'}
+        } %}
+    {% endif %}
+    {% if is_granted('ROLE_ADMIN') or is_granted('ROLE_RESPONSABLE_STOCK') %}
+        <div class="nav-group">
+            <p class="nav-label">Stock</p>
+            {% include 'partials/liens_navigation.html.twig' with {
+                'liens': {'app_piece': 'Pièces', 'app_demande': 'Demandes', 'app_mouvement': 'Mouvements'}
+            } %}
+        </div>
+    {% endif %}
+    {% if is_granted('ROLE_ADMIN') %}
+        <div class="nav-group">
+            <p class="nav-label">Administration</p>
+            {% include 'partials/liens_navigation.html.twig' with {
+                'liens': {'app_utilisateur': 'Utilisateurs'}
+            } %}
+        </div>
+    {% endif %}
+</nav>

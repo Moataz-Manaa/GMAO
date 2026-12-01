@@ -1,0 +1,40 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Demandes de pièces · GMAO{% endblock %}
+
+{% block body %}
+    <h1>Demandes de pièces</h1>
+    <div class="panel table-wrap">
+        <table>
+            <thead><tr><th>Demande</th><th>Intervention</th><th>Pièce</th><th>Quantité</th><th>En stock</th><th>Statut</th><th>Actions</th></tr></thead>
+            <tbody>
+                {% for demande in demandes %}
+                    <tr>
+                        <td>{{ demande.reference }}<br><small>{{ demande.dateDemande|date('d/m/Y H:i') }}</small></td>
+                        <td>{{ demande.intervention.reference }}<br><small>{{ demande.demandeur.nom }}</small></td>
+                        <td>{{ demande.pieceRechange.designation }}</td>
+                        <td>{{ demande.quantiteDemandee }}</td>
+                        <td>{{ demande.pieceRechange.quantiteStock }}</td>
+                        <td><span class="status">{{ demande.statut.value|replace({'_': ' '}) }}</span>{% if demande.dateTraitement %}<br><small>{{ demande.dateTraitement|date('d/m/Y H:i') }}</small>{% endif %}</td>
+                        <td>
+                            {% if demande.statut.value == 'EN_ATTENTE' %}
+                                <div class="actions">
+                                    <form method="post" action="{{ path('app_demande_traiter', {'id': demande.id, 'action': 'valider'}) }}">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('valider_demande_' ~ demande.id) }}">
+                                        <button type="submit">Valider</button>
+                                    </form>
+                                    <form method="post" action="{{ path('app_demande_traiter', {'id': demande.id, 'action': 'refuser'}) }}">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('refuser_demande_' ~ demande.id) }}">
+                                        <button class="secondary" type="submit">Refuser</button>
+                                    </form>
+                                </div>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="7">Aucune demande enregistrée.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}
