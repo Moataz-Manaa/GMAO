@@ -1,0 +1,34 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ panne.reference }} · GMAO{% endblock %}
+
+{% block body %}
+    <div class="heading">
+        <div><h1>{{ panne.reference }}</h1><p>{{ panne.equipement.code }} · {{ panne.equipement.nom }}</p></div>
+        {% if not panne.remiseEnService %}
+            <a class="button" href="{{ path('app_intervention_corrective', {'id': panne.id}) }}">Créer une intervention</a>
+        {% endif %}
+    </div>
+    <section class="panel">
+        <h2>Signalement</h2>
+        <dl class="details">
+            <dt>Déclarée par</dt><dd>{{ panne.declareePar.nom }}</dd>
+            <dt>Date</dt><dd>{{ panne.dateSignalement|date('d/m/Y H:i') }}</dd>
+            <dt>Criticité</dt><dd>{{ panne.criticite.value }}</dd>
+            <dt>Description</dt><dd>{{ panne.description }}</dd>
+            <dt>Impact</dt><dd>{{ panne.impact|default('—') }}</dd>
+            <dt>Début de l’arrêt</dt><dd>{{ panne.debutArret ? panne.debutArret|date('d/m/Y H:i') : '—' }}</dd>
+            <dt>Remise en service</dt><dd>{{ panne.remiseEnService ? panne.remiseEnService|date('d/m/Y H:i') : '—' }}</dd>
+        </dl>
+    </section>
+    <section class="panel">
+        <h2>Interventions</h2>
+        <ul class="records">
+            {% for intervention in interventions %}
+                <li><a href="{{ path('app_intervention_show', {'id': intervention.id}) }}">{{ intervention.reference }}</a><span class="status">{{ intervention.statut.value|replace({'_': ' '}) }}</span></li>
+            {% else %}
+                <li>Aucune intervention liée à cette panne.</li>
+            {% endfor %}
+        </ul>
+    </section>
+{% endblock %}

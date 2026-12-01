@@ -1,0 +1,83 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Tableau de bord · GMAO{% endblock %}
+
+{% block body %}
+    <div class="heading">
+        <h1>Tableau de bord maintenance</h1>
+        <form class="period" method="get">
+            <label for="mois">Période</label>
+            <input id="mois" type="month" name="mois" value="{{ mois }}" max="{{ moisCourant }}" required>
+            <button class="secondary" type="submit">Afficher</button>
+        </form>
+    </div>
+    <div class="stats">
+        <div class="metric"><span>Équipements enregistrés</span><strong>{{ machines }}</strong></div>
+        <div class="metric"><span>Interventions du mois</span><strong>{{ interventions }}</strong></div>
+        <div class="metric"><span>Pannes du mois</span><strong>{{ pannes }}</strong></div>
+        <div class="metric"><span>Interventions urgentes</span><strong>{{ urgentes }}</strong></div>
+        <div class="metric"><span>Échéances préventives réalisées</span><strong>{{ tauxPreventif is null ? '—' : tauxPreventif|number_format(0) ~ ' %' }}</strong></div>
+        <div class="metric"><span>Disponibilité d’après les arrêts saisis</span><strong>{{ disponibilite is null ? '—' : disponibilite|number_format(1, ',', ' ') ~ ' %' }}</strong></div>
+        <div class="metric"><span>Coût des pièces du mois</span><strong>{{ couts[mois]|number_format(3, ',', ' ') }} DT</strong></div>
+        <a class="metric" href="{{ path('app_notification') }}"><span>Notifications non lues</span><strong>{{ notifications }}</strong></a>
+    </div>
+    <section class="panel">
+        <h2>Échéances à planifier dans les 3 jours ou en retard</h2>
+        <ul class="records">
+            {% for echeance in echeances %}
+                <li>
+                    <div><strong>{{ echeance.planPreventif.equipement.code }}</strong><p>{{ echeance.planPreventif.libelle }} · {{ echeance.datePrevue|date('d/m/Y') }}</p></div>
+                    <a href="{{ path('app_intervention_preventive', {'id': echeance.id}) }}">Planifier</a>
+                </li>
+            {% else %}
+                <li>Aucune échéance à planifier pour cette période.</li>
+            {% endfor %}
+        </ul>
+    </section>
+    <div class="columns">
+        <section class="panel">
+            <h2>Pannes par équipement</h2>
+            {% for id, nombre in pannesParMachine %}
+                <div class="bar">
+                    <a href="{{ path('app_equipement_show', {'id': id}) }}">{{ machinesParId[id].code }}</a>
+                    <progress value="{{ nombre }}" max="{{ max(pannesParMachine) }}" aria-label="Pannes {{ machinesParId[id].code }}"></progress>
+                    <span>{{ nombre }}</span>
+                </div>
+            {% else %}
+                <p>Aucune panne signalée ce mois.</p>
+            {% endfor %}
+        </section>
+        <section class="panel">
+            <h2>Types d’interventions du mois</h2>
+            {% if interventions %}
+                <div class="bar"><span>Préventives</span><progress value="{{ preventives }}" max="{{ interventions }}" aria-label="Interventions préventives"></progress><span>{{ (preventives * 100 / interventions)|number_format(0) }} %</span></div>
+                <div class="bar"><span>Correctives</span><progress value="{{ interventions - preventives }}" max="{{ interventions }}" aria-label="Interventions correctives"></progress><span>{{ ((interventions - preventives) * 100 / interventions)|number_format(0) }} %</span></div>
+            {% else %}
+                <p>Aucune intervention ce mois.</p>
+            {% endif %}
+        </section>
+    </div>
+    <section class="panel">
+        <h2>Coût des pièces par mois de clôture</h2>
+        {% for periode, cout in couts %}
+            <div class="bar">
+                <span>{{ periode }}</span>
+                <progress value="{{ cout }}" max="{{ coutMax > 0 ? coutMax : 1 }}" aria-label="Coût des pièces {{ periode }}"></progress>
+                <span>{{ cout|number_format(3, ',', ' ') }} DT</span>
+            </div>
+        {% endfor %}
+    </section>
+    <section class="panel">
+        <h2>Équipements avec au moins 3 pannes sur 6 mois</h2>
+        <ul class="records">
+            {% for id, nombre in pannesRecurrentes %}
+                <li>
+                    <a href="{{ path('app_equipement_show', {'id': id}) }}">{{ machinesParId[id].code }} · {{ machinesParId[id].nom }}</a>
+                    <span>{{ nombre }} pannes · {{ interventionsSurSixMois[id]|default(0) }} interventions · {{ coutsSurSixMois[id]|default(0)|number_format(3, ',', ' ') }} DT</span>
+                </li>
+            {% else %}
+                <li>Aucun équipement au-dessus du seuil sur cette période.</li>
+            {% endfor %}
+        </ul>
+    </section>
+{% endblock %}

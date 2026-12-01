@@ -1,0 +1,27 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mouvements de stock · GMAO{% endblock %}
+
+{% block body %}
+    <h1>Mouvements de stock</h1>
+    <div class="panel table-wrap">
+        <table>
+            <thead><tr><th>Date</th><th>Type</th><th>Pièce</th><th>Quantité</th><th>Motif</th><th>Enregistré par</th><th>Technicien</th></tr></thead>
+            <tbody>
+                {% for mouvement in mouvements %}
+                    <tr>
+                        <td>{{ mouvement.dateMouvement|date('d/m/Y H:i') }}</td>
+                        <td><span class="status">{{ mouvement.type.value }}</span></td>
+                        <td>{{ mouvement.pieceRechange.reference }} · {{ mouvement.pieceRechange.designation }}</td>
+                        <td>{{ mouvement.quantite }}</td>
+                        <td>{{ mouvement.motif }}</td>
+                        <td>{{ mouvement.enregistrePar.nom }}</td>
+                        <td>{{ mouvement.demandePiece ? mouvement.demandePiece.demandeur.nom : '—' }}</td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="7">Aucun mouvement enregistré.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

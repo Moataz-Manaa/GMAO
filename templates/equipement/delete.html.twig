@@ -1,0 +1,15 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Supprimer un équipement · GMAO{% endblock %}
+
+{% block body %}
+    <h1>Supprimer un équipement</h1>
+    <section class="panel form-panel">
+        <p>Confirmer la suppression de {{ equipement.code }} · {{ equipement.nom }} ?</p>
+        <form class="actions" method="post" action="{{ path('app_equipement_delete', {'id': equipement.id}) }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('delete_equipement_' ~ equipement.id) }}">
+            <button class="danger" type="submit">Supprimer</button>
+            <a href="{{ path('app_equipement') }}">Annuler</a>
+        </form>
+    </section>
+{% endblock %}

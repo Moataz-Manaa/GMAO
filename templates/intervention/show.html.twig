@@ -1,0 +1,98 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ intervention.reference }} · GMAO{% endblock %}
+
+{% block body %}
+    {% set technicien = is_granted('ROLE_TECHNICIEN') %}
+    {% set statut = intervention.statut.value %}
+    {% set enCours = technicien and statut == 'EN_COURS' %}
+    <div class="heading">
+        <div>
+            <h1>{{ intervention.reference }}</h1>
+            <p>{{ intervention.equipement.code }} · {{ intervention.equipement.nom }} · {{ intervention.type.value }}</p>
+        </div>
+        {% if technicien and statut == 'PLANIFIEE' %}
+            {% include 'intervention/changer_statut.html.twig' with {'action': 'commencer', 'libelle': 'Commencer'} %}
+        {% elseif enCours %}
+            {% include 'intervention/changer_statut.html.twig' with {'action': 'terminer', 'libelle': 'Terminer'} %}
+        {% elseif not technicien and statut == 'TERMINEE' %}
+            {% include 'intervention/changer_statut.html.twig' with {'action': 'cloturer', 'libelle': 'Valider et clôturer'} %}
+        {% endif %}
+    </div>
+    <div class="columns">
+        <section class="panel">
+            <h2>Intervention</h2>
+            <dl class="details">
+                <dt>Statut</dt><dd><span class="status">{{ statut|replace({'_': ' '}) }}</span></dd>
+                <dt>Priorité</dt><dd>{{ intervention.priorite.value }}</dd>
+                <dt>Technicien</dt><dd>{{ intervention.technicien ? intervention.technicien.nom : '—' }}</dd>
+                <dt>Date prévue</dt><dd>{{ intervention.datePrevue|date('d/m/Y H:i') }}</dd>
+                <dt>Début</dt><dd>{{ intervention.dateDebut ? intervention.dateDebut|date('d/m/Y H:i') : '—' }}</dd>
+                <dt>Fin</dt><dd>{{ intervention.dateFin ? intervention.dateFin|date('d/m/Y H:i') : '—' }}</dd>
+                <dt>Clôture</dt><dd>{{ intervention.dateCloture ? intervention.dateCloture|date('d/m/Y H:i') : '—' }}</dd>
+                {% if intervention.panne %}
+                    <dt>Panne</dt>
+                    <dd>{% if technicien %}{{ intervention.panne.reference }} · {{ intervention.panne.description }}{% else %}<a href="{{ path('app_panne_show', {'id': intervention.panne.id}) }}">{{ intervention.panne.reference }}</a>{% endif %}</dd>
+                {% endif %}
+                {% if intervention.echeanceMaintenance %}
+                    <dt>Durée estimée</dt><dd>{{ intervention.echeanceMaintenance.planPreventif.dureeEstimeeMinutes }} min</dd>
+                {% endif %}
+            </dl>
+        </section>
+        <section class="panel">
+            <div class="heading section-heading">
+                <h2>Rapport</h2>
+                {% if enCours %}<a href="{{ path('app_intervention_rapport', {'id': intervention.id}) }}">Renseigner</a>{% endif %}
+            </div>
+            <dl class="details">
+                <dt>Diagnostic</dt><dd>{{ intervention.diagnostic|default('—') }}</dd>
+                <dt>Cause probable</dt><dd>{{ intervention.causeProbable|default('—') }}</dd>
+                <dt>Actions réalisées</dt><dd>{{ intervention.actionsRealisees|default('—') }}</dd>
+                <dt>Temps passé</dt><dd>{{ intervention.tempsPasseMinutes is not null ? intervention.tempsPasseMinutes ~ ' min' : '—' }}</dd>
+                <dt>Commentaire</dt><dd>{{ intervention.commentaire|default('—') }}</dd>
+            </dl>
+        </section>
+    </div>
+    {% if intervention.controles|length %}
+        <section class="panel">
+            <h2>Contrôles préventifs</h2>
+            <ul class="records">
+                {% for controle in intervention.controles %}
+                    <li>
+                        <div><strong>{{ controle.libelleOperation }}</strong><p>{{ controle.commentaire }}</p></div>
+                        <span class="status">{{ controle.resultat.value|replace({'_': ' '}) }}</span>
+                        {% if enCours %}<a href="{{ path('app_intervention_controle', {'id': controle.id}) }}">Renseigner</a>{% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+        </section>
+    {% endif %}
+    <div class="columns">
+        <section class="panel">
+            <div class="heading section-heading">
+                <h2>Demandes de pièces</h2>
+                {% if enCours %}<a href="{{ path('app_demande_new', {'id': intervention.id}) }}">Demander</a>{% endif %}
+            </div>
+            <ul class="records">
+                {% for demande in demandes %}
+                    <li><span>{{ demande.pieceRechange.designation }} × {{ demande.quantiteDemandee }}<br><small>{{ demande.reference }}</small></span><span class="status">{{ demande.statut.value|replace({'_': ' '}) }}</span></li>
+                {% else %}
+                    <li>Aucune demande.</li>
+                {% endfor %}
+            </ul>
+        </section>
+        <section class="panel">
+            <div class="heading section-heading">
+                <h2>Pièces utilisées</h2>
+                {% if enCours %}<a href="{{ path('app_consommation_new', {'id': intervention.id}) }}">Enregistrer</a>{% endif %}
+            </div>
+            <ul class="records">
+                {% for consommation in consommations %}
+                    <li><span>{{ consommation.pieceRechange.designation }} × {{ consommation.quantiteUtilisee }}</span><span>{{ consommation.coutTotal|number_format(3, ',', ' ') }} DT</span></li>
+                {% else %}
+                    <li>Aucune pièce enregistrée.</li>
+                {% endfor %}
+            </ul>
+        </section>
+    </div>
+{% endblock %}

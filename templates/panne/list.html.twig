@@ -1,0 +1,28 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Pannes · GMAO{% endblock %}
+
+{% block body %}
+    <div class="heading">
+        <h1>Pannes</h1>
+        <a class="button" href="{{ path('app_panne_new') }}">Déclarer une panne</a>
+    </div>
+    <div class="panel table-wrap">
+        <table>
+            <thead><tr><th>Référence</th><th>Équipement</th><th>Signalement</th><th>Criticité</th><th>État</th></tr></thead>
+            <tbody>
+                {% for panne in pannes %}
+                    <tr>
+                        <td><a href="{{ path('app_panne_show', {'id': panne.id}) }}">{{ panne.reference }}</a></td>
+                        <td>{{ panne.equipement.code }} · {{ panne.equipement.nom }}</td>
+                        <td>{{ panne.dateSignalement|date('d/m/Y H:i') }}</td>
+                        <td>{{ panne.criticite.value }}</td>
+                        <td><span class="status">{{ panne.remiseEnService ? 'Résolue' : 'Ouverte' }}</span></td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="5">Aucune panne signalée.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}
